@@ -122,3 +122,26 @@ phase
 newDir
 d
 t
+# @Monitor 用字符串路径观察属性：这些名字必须保留，否则 release 下监听失效。
+-keep-property-name
+dataVersion
+demoSeq
+demoAction
+demoBusy
+demoText
+demoBranch
+demoTarget
+demoMoodLocked
+mineOpenRev
+mineOpenId
+mineOpenPanel
+openWriteReq
+openRevisit
+backRev
+bgSavedRev
+errorRev
+settingsSection
+themeMode
+systemDark
+sheetOpen
+selftestOpen

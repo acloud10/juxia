@@ -320,7 +320,9 @@ export class Repo {
     try {
       s.beginTransaction();
       if (snap.kvOnly) {
-        await s.executeSql('DELETE FROM kv');
+        // 只覆盖业务用的这 4 个键。不能整表 DELETE：
+        // restore_token 等其它键是恢复流程特意写进 kv 的，被清掉会让冷启动误判“恢复未提交”。
+        await s.executeSql("DELETE FROM kv WHERE k IN ('schema','settings','day','meta')");
         for (const b of snap.kv) {
           await s.insert('kv', b, relationalStore.ConflictResolution.ON_CONFLICT_REPLACE);
         }

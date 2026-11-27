@@ -116,9 +116,12 @@ export class BackupService {
       const remainEnd: number = st.size - TAG_LEN;
       let remain: number = remainEnd - remainStart;
       const buf = new ArrayBuffer(64 * 1024);
+      // 必须显式给 offset：文件头是“定位读”，不保证把读位置推进到 headerLen。
+      // 否则密文会从文件开头读起（读到 SJ4 头），GCM 校验必然失败。
+      let pos: number = remainStart;
       while (remain > 0) {
         const want: number = Math.min(buf.byteLength, remain);
-        const n = fs.readSync(src.fd, buf, { length: want });
+        const n = fs.readSync(src.fd, buf, { offset: pos, length: want });
         if (n <= 0) {
           throw new Error('备份文件不完整');
         }
@@ -126,6 +129,7 @@ export class BackupService {
         if (out !== null && out.data.length > 0) {
           fs.writeSync(dst.fd, out.data.buffer);
         }
+        pos += n;
         remain -= n;
       }
       await cipher.doFinal(null);
